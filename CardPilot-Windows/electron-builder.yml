@@ -1,0 +1,16 @@
+appId: com.local.cardpilot.win
+productName: CardPilot
+directories:
+  output: dist
+files:
+  - main.js
+  - preload.js
+  - index.html
+  - styles.css
+  - renderer.js
+  - node_modules/7zip-bin/**
+win:
+  target: portable
+  artifactName: CardPilot-Windows.${ext}
+  requestedExecutionLevel: asInvoker
+compression: maximum
