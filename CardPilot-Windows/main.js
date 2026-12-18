@@ -154,12 +154,21 @@ ipcMain.handle('choose-files', async () => {
   return result.canceled ? [] : result.filePaths;
 });
 
+// 统一识别文件类型。Windows 默认会隐藏已知扩展名，用户看到的 lut.json
+// 实际可能是 lut.json.txt，因此这里兼容 .ext.扩展名 的双扩展名形式。
+function classifyFile(file) {
+  const name = path.basename(String(file)).toLowerCase().trim();
+  const match = /\.(json|wav|cube)(\.txt)?$/.exec(name);
+  return match ? match[1] : null;
+}
+
 function isMedia(file) {
-  return ['json', 'wav', 'cube'].includes(path.extname(file).toLowerCase().slice(1));
+  return classifyFile(file) !== null;
 }
 
 function collectFiles(inputs) {
   const result = [];
+  const skipped = [];
   const walk = (target) => {
     let stat;
     try { stat = fs.statSync(target); } catch (_) { return; }
@@ -172,9 +181,15 @@ function collectFiles(inputs) {
       }
     } else if (isMedia(target)) {
       result.push(target);
+    } else {
+      skipped.push(target);
     }
   };
   inputs.forEach(walk);
+  if (skipped.length) {
+    const names = skipped.slice(0, 8).map((f) => `${path.basename(f)}[${path.extname(f) || '无扩展名'}]`).join('、');
+    sendLog(`忽略 ${skipped.length} 个非目标文件：${names}${skipped.length > 8 ? '…' : ''}`, 'warning');
+  }
   return result;
 }
 
@@ -186,12 +201,16 @@ async function doImport(files, driveRoot, kind, policy, pathsCfg) {
   let ok = 0, skipped = 0, failed = 0;
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const ext = path.extname(file).toLowerCase().slice(1);
+    const ext = classifyFile(file);
+    if (!ext) {
+      failed++;
+      sendLog(`✗ 跳过：${path.basename(file)}（无法识别类型，实际扩展名 ${path.extname(file) || '无'}）`, 'warning');
+      continue;
+    }
     let relative = '';
     if (ext === 'json') relative = pathsCfg.json;
     else if (ext === 'wav') relative = pathsCfg.wav;
     else if (ext === 'cube') relative = kind === 'CFA' ? pathsCfg.cubeCFA : pathsCfg.cubeSD;
-    else continue;
 
     try {
       const dir = path.join(driveRoot, ...safeSegments(relative));
