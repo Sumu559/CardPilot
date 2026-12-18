@@ -24,7 +24,7 @@
 
 ## 下载使用
 
-1. 下载 [CardPilot.app.zip](https://github.com/Sumu559/CardPilot/releases/download/v1.0/CardPilot.app.zip)（或到 [Releases](https://github.com/Sumu559/CardPilot/releases) 页面下载）
+1. 下载 [CardPilot.app.zip](https://raw.githubusercontent.com/Sumu559/CardPilot/main/CardPilot.app.zip)（也可到 [Releases](https://github.com/Sumu559/CardPilot/releases) 页面下载）
 2. 解压得到 `CardPilot.app`
 3. 如果 macOS 提示「无法打开，因为来自身份不明的开发者」，在解压目录执行：
 
