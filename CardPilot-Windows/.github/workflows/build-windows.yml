@@ -1,0 +1,28 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'win-*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: CardPilot-Windows
+      - name: Build portable exe
+        run: npx electron-builder --win portable --x64 --config electron-builder.yml
+        working-directory: CardPilot-Windows
+      - name: Upload as release asset
+        if: startsWith(github.ref, 'refs/tags/win-')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: CardPilot-Windows/dist/CardPilot-Windows.exe
