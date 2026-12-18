@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardPilot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="logo">💾</div>
+      <div>
+        <h1>CardPilot</h1>
+        <p>存储卡素材自动归类工具 · Windows 版</p>
+      </div>
+    </div>
+    <div class="target">
+      <span class="muted">当前目标</span>
+      <strong id="currentTarget">未选择</strong>
+      <span id="currentKind" class="badge badge-sd">SD</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2><span class="num">1</span> 选择目标存储卡 <small>自动扫描磁盘，可手动切换 CFA / SD</small></h2>
+      <div id="drives" class="drives"></div>
+      <div class="row">
+        <button id="refreshBtn" class="btn">重新扫描</button>
+        <span class="muted">识别结果仅供参考，不符请手动切换</span>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">2</span> 导入本地文件 <small>支持 .json / .wav / .cube，可多选文件或文件夹</small></h2>
+      <div id="dropZone" class="dropzone">
+        <div class="drop-icon">📁</div>
+        <div>把文件拖到这里</div>
+        <button id="chooseBtn" class="btn btn-primary">选择文件 / 文件夹…</button>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">3</span> 从网址导入压缩包 <small>自动下载解压后归类</small></h2>
+      <div class="row">
+        <input id="urlInput" type="text" placeholder="https://example.com/luts.zip" />
+        <button id="urlBtn" class="btn btn-primary">下载并导入</button>
+      </div>
+      <p class="muted">支持 zip / rar / 7z / tar.gz / tgz / bz2 / xz，也支持直接下载单个 json / wav / cube 文件</p>
+    </section>
+
+    <section>
+      <h2><span class="num">4</span> 目标路径规则 <small>相对于存储卡根目录，缺失文件夹自动创建</small></h2>
+      <div id="rules" class="rules"></div>
+      <details id="pathEditor">
+        <summary>修改这些路径</summary>
+        <div class="path-grid">
+          <label>JSON <input data-path="json" type="text" /></label>
+          <label>WAV <input data-path="wav" type="text" /></label>
+          <label>CUBE · SD <input data-path="cubeSD" type="text" /></label>
+          <label>CUBE · CFA <input data-path="cubeCFA" type="text" /></label>
+        </div>
+        <div class="row">
+          <label>同名文件
+            <select id="policySelect">
+              <option value="overwrite">覆盖同名文件</option>
+              <option value="skip">跳过同名文件</option>
+              <option value="rename">自动改名保留</option>
+            </select>
+          </label>
+          <button id="resetBtn" class="btn">恢复默认</button>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2><span class="num">5</span> 运行日志 <button id="clearLogBtn" class="btn btn-small">清空</button></h2>
+      <div id="log" class="log"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="statusDot" class="status-dot"></span>
+    <span id="status">就绪</span>
+    <span class="muted right">CardPilot · 本地处理，文件不会上传到任何服务器</span>
+  </footer>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
